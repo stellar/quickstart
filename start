@@ -862,8 +862,11 @@ function upgrade_local() {
   # account to submit txs. while friend it is not dependent on the config
   # upgrade txs, it must not be started until the config upgrades are
   # complete otherwise the txs sequence numbers will conflict.
+  # A failed friendbot start must not trigger the ERR trap above, which would
+  # stop all services. Supervisor restarts friendbot if it exits (autorestart,
+  # startretries).
   if [ "$ENABLE_HORIZON" == "true" ] || [ "$ENABLE_RPC" == "true" ]; then
-      supervisorctl start friendbot
+      supervisorctl start friendbot || echo "friendbot: failed to start, supervisor will retry"
   fi
 }
 
