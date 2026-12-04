@@ -1,4 +1,4 @@
-.PHONY: run logs console build test
+.PHONY: run logs console build test test-start-args
 
 CONTAINER_RUNTIME?=docker
 REVISION=$(shell git -c core.abbrev=no describe --always --exclude='*' --long --dirty)
@@ -55,6 +55,10 @@ build: $(IMAGE_JSON)
 		--build-arg HORIZON_REPO="$(HORIZON_REPO)" --build-arg HORIZON_REF="$(HORIZON_SHA)" --build-arg HORIZON_OPTIONS='$(HORIZON_OPTIONS)' \
 		--build-arg FRIENDBOT_REPO="$(FRIENDBOT_REPO)" --build-arg FRIENDBOT_REF="$(FRIENDBOT_SHA)" --build-arg FRIENDBOT_OPTIONS='$(FRIENDBOT_OPTIONS)' \
 		--build-arg LAB_REPO="$(LAB_REPO)" --build-arg LAB_REF=$(LAB_SHA)
+
+test-start-args:
+	bash -n start
+	bash tests/test_start_args.sh
 
 # Run the same tests that CI runs against a running quickstart container.
 # Build and run the container first with: make build run TAG=...

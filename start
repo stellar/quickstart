@@ -52,7 +52,7 @@ export PROTOCOL_VERSION_DEFAULT="$(< /image.json jq -r '.config.protocol_version
 CURRENT_POSTGRES_PID=""
 
 function main() {
-  process_args $*
+  process_args "$@"
   validate_before_start
   start
 }
@@ -139,9 +139,17 @@ function start() {
 }
 
 function process_args() {
-  while [[ -n "$1" ]]; do
+  while (( $# > 0 )); do
     ARG="$1"
     shift
+    case "$ARG" in
+    --protocol-version|--enable-asset-stats|--limits|--enable|--core-log-level)
+      if [[ -z "${1-}" || "$1" == --* ]]; then
+        echo "Error: $ARG requires a value" >&2
+        exit 1
+      fi
+      ;;
+    esac
     case "${ARG}" in
     --logs)
       ENABLE_LOGS=true
@@ -1067,4 +1075,4 @@ function horizon_status() {
   echo "horizon: ingestion caught up"
 }
 
-main $@
+main "$@"
