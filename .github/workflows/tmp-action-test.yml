@@ -1,0 +1,13 @@
+# TEMPORARY: runs the action test (including macos-15-large) against the
+# published image without waiting for the full build/push pipeline. Remove
+# before merging.
+name: Temporary Action Test
+
+on:
+  pull_request:
+
+jobs:
+  action-test:
+    uses: ./.github/workflows/internal-action-test.yml
+    with:
+      tag: latest
