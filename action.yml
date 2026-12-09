@@ -62,12 +62,14 @@ runs:
       run: |
         echo "::group::Starting Colima"
         CPU_COUNT=$(sysctl -n hw.ncpu)
+        CPU=$((CPU_COUNT > 2 ? CPU_COUNT - 1 : CPU_COUNT))
         TOTAL_MEMORY=$(sysctl hw.memsize | awk '{print $2/1024/1024/1024}')
         MEMORY=$(awk "BEGIN {printf \"%.0f\", $TOTAL_MEMORY * 0.75}")
         echo "CPU_COUNT: $CPU_COUNT"
+        echo "CPU: $CPU"
         echo "TOTAL_MEMORY: $TOTAL_MEMORY"
         echo "MEMORY: $MEMORY"
-        colima start --arch x86_64 --vm-type=vz --mount-type=9p --cpu $CPU_COUNT --memory $TOTAL_MEMORY
+        colima start --arch x86_64 --vm-type=vz --mount-type=9p --cpu $CPU --memory $MEMORY
         export DOCKER_HOST=unix:///Users/runner/.colima/default/docker.sock
         echo "DOCKER_HOST=unix:///Users/runner/.colima/default/docker.sock" >> $GITHUB_ENV
         echo "::endgroup::"
