@@ -42,6 +42,7 @@ FROM ubuntu:24.04 AS stellar-core-builder
 
 ENV DEBIAN_FRONTEND=noninteractive
 COPY apt-retry /usr/local/bin/
+COPY curlrc /root/.curlrc
 RUN apt-retry sh -c 'apt-get update && \
     apt-get -y install iproute2 procps lsb-release \
                        git build-essential pkg-config autoconf automake libtool \
@@ -102,6 +103,7 @@ ENV PATH="/usr/local/go/bin:$CARGO_HOME/bin:${PATH}"
 ENV DEBIAN_FRONTEND=noninteractive
 
 COPY apt-retry /usr/local/bin/
+COPY curlrc /root/.curlrc
 RUN apt-retry sh -c 'apt-get update && apt-get install -y build-essential jq' && apt-get clean
 RUN curl https://sh.rustup.rs -sSf | sh -s -- -y --default-toolchain $RUST_TOOLCHAIN_VERSION
 
@@ -234,8 +236,9 @@ EXPOSE 11625
 EXPOSE 11626
 
 COPY apt-retry /usr/local/bin/
+COPY curlrc /root/.curlrc
 ADD dependencies /
-RUN /dependencies
+RUN /dependencies && rm /root/.curlrc
 
 COPY --from=xdr /stellar-xdr /usr/local/bin/stellar-xdr
 COPY --from=core /stellar-core /usr/bin/stellar-core
