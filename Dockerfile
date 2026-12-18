@@ -107,7 +107,7 @@ RUN retry curl -sSf -o /tmp/rustup-init.sh https://sh.rustup.rs && \
     retry sh /tmp/rustup-init.sh -y --default-toolchain $RUST_TOOLCHAIN_VERSION
 
 RUN retry go mod download
-RUN retry make build-stellar-rpc
+RUN make build-stellar-rpc
 
 FROM scratch AS stellar-rpc-stage
 
