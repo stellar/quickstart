@@ -42,7 +42,6 @@ FROM ubuntu:24.04 AS stellar-core-builder
 
 ENV DEBIAN_FRONTEND=noninteractive
 COPY retry /usr/local/bin/
-COPY curlrc /root/.curlrc
 RUN retry sh -c 'apt-get update && \
     apt-get -y install iproute2 procps lsb-release \
                        git build-essential pkg-config autoconf automake libtool \
@@ -71,7 +70,7 @@ ARG CXXFLAGS='-O3 -g1 -fno-omit-frame-pointer -stdlib=libc++'
 RUN sysctl vm.mmap_rnd_bits=28
 
 RUN ./autogen.sh
-RUN ./install-rust.sh
+RUN retry ./install-rust.sh
 ENV PATH "/root/.cargo/bin:$PATH"
 RUN sh -c './configure CC="${CC}" CXX="${CXX}" CFLAGS="${CFLAGS}" CXXFLAGS="${CXXFLAGS}" $(cat /tmp/arg_configure_flags)'
 RUN sh -c 'make -j $(nproc)'
@@ -103,12 +102,12 @@ ENV PATH="/usr/local/go/bin:$CARGO_HOME/bin:${PATH}"
 ENV DEBIAN_FRONTEND=noninteractive
 
 COPY retry /usr/local/bin/
-COPY curlrc /root/.curlrc
 RUN retry sh -c 'apt-get update && apt-get install -y build-essential jq' && apt-get clean
-RUN curl https://sh.rustup.rs -sSf | sh -s -- -y --default-toolchain $RUST_TOOLCHAIN_VERSION
+RUN retry curl -sSf -o /tmp/rustup-init.sh https://sh.rustup.rs && \
+    retry sh /tmp/rustup-init.sh -y --default-toolchain $RUST_TOOLCHAIN_VERSION
 
 RUN retry go mod download
-RUN make build-stellar-rpc
+RUN retry make build-stellar-rpc
 
 FROM scratch AS stellar-rpc-stage
 
@@ -241,9 +240,8 @@ EXPOSE 11625
 EXPOSE 11626
 
 COPY retry /usr/local/bin/
-COPY curlrc /root/.curlrc
 ADD dependencies /
-RUN /dependencies && rm /root/.curlrc
+RUN /dependencies
 
 COPY --from=xdr /stellar-xdr /usr/local/bin/stellar-xdr
 COPY --from=core /stellar-core /usr/bin/stellar-core
